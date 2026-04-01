@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riddle</title>
+
+<style>
+body {
+    margin: 0;
+    background-color: orange;
+    font-family: 'Gill Sans', Calibri, sans-serif;
+}
+
+#container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    text-align: center;
+    margin: 0;
+}
+
+input {
+    width: 50%;
+    max-width: 500px;
+    padding: 20px;
+    font-size: 1.5rem;
+    text-align: center;
+
+    border: none;
+    border-radius: 12px;
+    outline: none;
+
+    background-color: white;
+    color: black;
+
+    box-shadow: 0 10px 0 black;
+    transition: all 0.2s ease;
+}
+
+input:focus {
+    transform: translateY(5px);
+    box-shadow: 0 5px 0 black;
+}
+
+input:hover {
+    filter: invert(10%);
+}
+</style>
+</head>
+
+<body>
+    <h1>Answer these riddles to stop the diddles...</h1>
+
+    <div id="container">
+        <h1 id="question"></h1>
+        <input id="answer" placeholder="Type your answer..." />
+    </div>
+
+<script>
+const riddles = [
+    {
+        q: "what was the name of tylers show about witches?",
+        a: ["coven"]
+    },
+    {
+        q: "what is the name of jack and mikkals film company?",
+        a: ["figurati"]
+    },
+    {
+        q: "what job did nate just finish last quarter",
+        a: ["magic carpet"]
+    },
+    {
+        q: "what was the name of the cable that almost caused an electrical fire and killed all of us?",
+        a: ["widowmaker"]
+    }
+];
+
+let current = 0;
+
+const question = document.getElementById("question");
+const input = document.getElementById("answer");
+
+function loadRiddle() {
+    question.textContent = riddles[current].q;
+    input.value = "";
+    input.placeholder = "Type your answer...";
+}
+
+input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        const val = input.value.toLowerCase().trim();
+
+        if (riddles[current].a.includes(val)) {
+            current++;
+
+            if (current === riddles.length) {
+                window.location.href = "final.html"; // 👈 your final page
+            } else {
+                loadRiddle();
+            }
+
+        } else {
+            input.value = "";
+            input.placeholder = "Try again...";
+        }
+    }
+});
+
+loadRiddle();
+</script>
+</body>
+</html>
