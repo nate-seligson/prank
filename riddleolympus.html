@@ -1,485 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-<title>Crossword – mobile ready</title>
-<style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent; /* remove grey flash on tap */
-  }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>APRIL FOOLS — SPINNING PRANK</title>
 
-  html, body {
+<style>
+  /* ----- RESET & GLOBAL ----- */
+  * {
     margin: 0;
-    width: 100%;
-    min-height: 100%;
-    background: peachpuff;
-    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    padding: 0;
+    box-sizing: border-box;
   }
 
   body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: peachpuff;
+    /* ensure full coverage even on very short screens */
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
   }
 
-  #app {
+  /* full-screen clickable link — keeps everything interactive */
+  #link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    text-decoration: none;
+    /* remove any outline on focus (accessibility friendly) */
+    outline: none;
+    /* for touch devices, no tap highlight */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* main content container — perfect vertical + horizontal center */
+  #butn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
-    width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
+    justify-content: center;
+    /* dynamic gap: stays close on mobile, comfortable on desktop */
+    gap: clamp(12px, 4vh, 28px);
+    width: auto;
+    max-width: 90vw;
+    /* optional slight padding for very small devices */
+    padding: 1rem;
+    /* smooth transition for hover (desktop) */
+    transition: filter 0.3s ease, transform 0.2s ease;
+    border-radius: 48px;
+    /* keeps content from overflowing the viewport */
+    will-change: transform;
   }
 
-  /* crossword grid – responsive scaling */
-  #board {
-    display: grid;
-    gap: 1px;
-    background: #2c2c2c;
-    padding: 1px;
-    border-radius: 6px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    width: fit-content;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  /* responsive spinning SVG — no more “text way below” issue */
+  img {
+    display: block;
+    /* make SVG fluid but never too big */
+    width: auto;
+    max-width: min(280px, 68vw);
+    /* limit height so text stays visible on screen */
+    max-height: 42vh;
+    height: auto;
+    /* maintain aspect ratio even if SVG has weird dimensions */
+    object-fit: contain;
+    /* smooth infinite spin (original behaviour) */
+    animation: spin 8s linear infinite;
+    /* tiny drop shadow for depth (optional, playful) */
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+    /* ensures crisp rendering */
+    image-rendering: crisp-edges;
   }
 
-  .wrapper {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    background: white;
-    transition: 0.05s linear;
-  }
-
-  .cell {
-    width: 48px;
-    height: 48px;
-    border: 0;
-    outline: 0;
-    padding: 0;
-    margin: 0;
+  /* headline style — perfectly anchored below SVG */
+  h1 {
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-weight: 900;
     text-align: center;
-    font-size: 26px;
-    font-weight: 500;
+    color: black;
+    /* responsive font: big enough on desktop, scales down on tiny phones */
+    font-size: clamp(1.8rem, 8vw, 3.8rem);
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    background: #fffef7;
-    font-family: 'Courier New', 'Segoe UI', monospace;
-    letter-spacing: 1px;
-    caret-color: #c4450c;
-    transition: background 0.08s;
-    /* prevents zoom on focus in mobile browsers */
-    font-size: 26px;
-  }
-
-  /* larger tap target for mobile */
-  .cell:focus {
-    background: #fff2df;
-    outline: 2px solid #e07c2c;
-    outline-offset: -1px;
-  }
-
-  /* black squares */
-  .block {
-    width: 48px;
-    height: 48px;
-    background: #1e2a2e;
-    box-shadow: inset 0 0 0 1px #2c3e2f;
-  }
-
-  /* clue numbers in grid – not interfering with taps */
-  .number {
-    position: absolute;
-    top: 2px;
-    left: 4px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #4a2512;
-    background: transparent;
-    pointer-events: none;
-    font-family: 'Segoe UI', sans-serif;
-    text-shadow: 0 0 1px white;
-  }
-
-  /* clue panels – mobile friendly */
-  #clues {
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    justify-content: center;
-    background: #fff6ea;
-    padding: 18px 20px;
-    border-radius: 32px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    width: 100%;
-  }
-
-  .clue-col {
-    flex: 1;
-    min-width: 200px;
-    background: transparent;
-  }
-
-  .clue-col h2 {
-    margin: 0 0 12px 0;
-    font-size: 1.4rem;
-    font-weight: 600;
-    border-bottom: 3px solid #e07c2c;
-    display: inline-block;
-    padding-right: 12px;
-    color: #4a2a1a;
-  }
-
-  /* clean list – no auto numbers, custom numbering inside */
-  .clue-list {
-    list-style: none;
+    background: none;
     margin: 0;
-    padding-left: 4px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    padding: 0;
+    line-height: 1.2;
+    text-shadow: 2px 2px 0 rgba(255,255,100,0.4);
+    /* small extra micro spacing control */
+    word-break: keep-all;
   }
 
-  .clue-list li {
-    font-size: 0.95rem;
-    line-height: 1.4;
-    color: #2c2b28;
-    word-break: break-word;
-    border-left: 3px solid transparent;
-    transition: 0.05s;
-    padding-left: 8px;
+  /* hover effect on the container (keeps original playful inversion) */
+  #butn:hover {
+    filter: invert(0.5) brightness(1.02);
     cursor: pointer;
-    touch-action: manipulation;
   }
 
-  .clue-list li:active {
-    background: #ffe0c0;
+  /* touch-friendly active state (for mobile feedback) */
+  #butn:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
   }
 
-  .clue-num {
-    font-weight: 800;
-    color: #bc5a1c;
-    margin-right: 8px;
-    display: inline-block;
-    min-width: 28px;
-  }
-
-  /* ---- mobile optimisations (small screens) ---- */
-  @media (max-width: 600px) {
-    body {
-      padding: 12px;
+  /* SPIN ANIMATION — exactly as original but with smoother curve */
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
     }
-    .wrapper, .cell, .block {
-      width: 44px;
-      height: 44px;
-    }
-    .cell {
-      font-size: 24px; /* >= 16px prevents zoom */
-    }
-    .number {
-      font-size: 10px;
-      top: 1px;
-      left: 3px;
-    }
-    .clue-col h2 {
-      font-size: 1.2rem;
-    }
-    .clue-list li {
-      font-size: 0.85rem;
-      padding-left: 4px;
-    }
-    .clue-num {
-      min-width: 26px;
-      margin-right: 6px;
+    100% {
+      transform: rotate(360deg);
     }
   }
 
-  @media (max-width: 480px) {
-    .wrapper, .cell, .block {
-      width: 38px;
-      height: 38px;
+  /* ---------- EXTRA SAFEGUARDS FOR MOBILE & TABLET ---------- */
+  /* for landscape orientation on phones: keep SVG balanced */
+  @media (orientation: landscape) and (max-height: 550px) {
+    img {
+      max-height: 38vh;
+      max-width: 32vh;
     }
-    .cell {
-      font-size: 22px;
+    #butn {
+      gap: clamp(8px, 2.5vh, 18px);
     }
-    .number {
-      font-size: 9px;
-      top: 1px;
-      left: 2px;
-    }
-    #clues {
-      padding: 12px 16px;
-      gap: 16px;
+    h1 {
+      font-size: clamp(1.4rem, 6vh, 2.8rem);
     }
   }
 
-  /* ensure the board can scroll horizontally if needed (rare for 4x4) */
-  #board::-webkit-scrollbar {
-    height: 4px;
+  /* for very narrow devices (below 380px width) adjust gap & image */
+  @media (max-width: 420px) {
+    #butn {
+      gap: 14px;
+      padding: 0.5rem;
+    }
+    img {
+      max-width: 70vw;
+      max-height: 38vh;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 7vw, 2.6rem);
+    }
+  }
+
+  /* for extremely short screens (e.g. foldable, old mobiles) */
+  @media (max-height: 600px) and (min-width: 300px) {
+    img {
+      max-height: 32vh;
+    }
+    #butn {
+      gap: 12px;
+    }
+    h1 {
+      font-size: clamp(1.3rem, 5vh, 2.4rem);
+    }
+  }
+
+  /* improve accessibility for high contrast / dark mode? not needed but friendly */
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      animation: none;
+      transform: rotate(0deg);
+    }
+  }
+
+  /* optional: make sure the link doesn't have any weird underline artifacts */
+  #link:focus-visible {
+    outline: 2px solid black;
+    outline-offset: 4px;
+    border-radius: 20px;
   }
 </style>
 </head>
 <body>
-<div id="app">
-    <h1>solve this crossword to deactivate!</h1>
-  <div id="board"></div>
-  <div id="clues">
-    <div class="clue-col">
-      <h2>Across</h2>
-      <ul id="acrossList" class="clue-list"></ul>
+  <a href="riddle.html" id="link" aria-label="Go to riddle page — April fools prank">
+    <div id="butn">
+      <!-- original spinning prank SVG (kept exactly as before) -->
+      <img src="pranker.svg" alt="Spinning prankster icon — APRIL FOOLS">
+      <h1>APRIL FOOLS!</h1>
     </div>
-    <div class="clue-col">
-      <h2>Down</h2>
-      <ul id="downList" class="clue-list"></ul>
-    </div>
-  </div>
-</div>
-
-<script>
-  // ============================================================
-  // SINGLE SOURCE OF TRUTH: grid combines layout + solution.
-  // '#' = black square, letters = open cells with correct answer.
-  // ============================================================
-  const puzzle = {
-    grid: [
-      ["T", "O", "#", "#"],
-      ["M", "E", "#", "#"],
-      ["#", "E", "A", "R"],
-      ["A", "N", "T", "#"]
-    ],
-    clues: [
-      { row: 0, col: 0, dir: "across", text: "Opposite of bottom" },
-      { row: 1, col: 0, dir: "across", text: "A unit of matter" },
-      { row: 2, col: 1, dir: "across", text: "Organ for hearing" },
-      { row: 3, col: 0, dir: "across", text: "Insect stage?" },
-      { row: 0, col: 0, dir: "down", text: "A preposition" },
-      { row: 0, col: 1, dir: "down", text: "Pronoun" },
-      { row: 2, col: 2, dir: "down", text: "Attractive sound" }
-    ]
-  };
-
-  const boardEl = document.getElementById("board");
-  const acrossListEl = document.getElementById("acrossList");
-  const downListEl = document.getElementById("downList");
-
-  const rows = puzzle.grid.length;
-  const cols = puzzle.grid[0].length;
-  boardEl.style.gridTemplateColumns = `repeat(${cols}, auto)`; // auto allows dynamic width from CSS
-
-  // ----- automatic numbering for word starts -----
-  const numberMap = Array.from({ length: rows }, () => Array(cols).fill(null));
-  let nextNumber = 1;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (puzzle.grid[r][c] === "#") continue;
-
-      const startsAcross =
-        (c === 0 || puzzle.grid[r][c - 1] === "#") &&
-        (c + 1 < cols && puzzle.grid[r][c + 1] !== "#");
-
-      const startsDown =
-        (r === 0 || puzzle.grid[r - 1][c] === "#") &&
-        (r + 1 < rows && puzzle.grid[r + 1][c] !== "#");
-
-      if (startsAcross || startsDown) {
-        numberMap[r][c] = nextNumber++;
-      }
-    }
-  }
-
-  // ----- render board (cells & black squares) -----
-  const inputCells = [];
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const isBlack = (puzzle.grid[r][c] === "#");
-
-      if (isBlack) {
-        const blockDiv = document.createElement("div");
-        blockDiv.className = "block";
-        boardEl.appendChild(blockDiv);
-        continue;
-      }
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "wrapper";
-
-      const input = document.createElement("input");
-      input.className = "cell";
-      input.maxLength = 1;
-      input.dataset.row = r;
-      input.dataset.col = c;
-      input.autocomplete = "off";
-      input.spellcheck = false;
-      input.inputMode = "text";   // mobile: shows text keyboard
-      input.enterKeyHint = "next";
-
-      // input handler: uppercase & live completion
-      input.addEventListener("input", (e) => {
-        let val = e.target.value;
-        if (val.length > 0) {
-          val = val.toUpperCase().slice(0, 1);
-          e.target.value = val;
-        }
-        checkCompletion();
-      });
-
-      // mobile-friendly: when a letter is entered, optionally move to next cell?
-      // but we keep it simple – no forced auto-advance to avoid confusion.
-      // However we add a small helper: after typing a letter, if it's a single char,
-      // the user may want to go to the next cell to the right (common in crosswords).
-      // We'll implement optional right-arrow behavior only on mobile? Actually it's a nice touch.
-      input.addEventListener("keyup", (e) => {
-        // if user typed a letter (and not backspace/delete) and field is full
-        if (e.target.value.length === 1 && !e.key.startsWith("Arrow")) {
-          // try to move to next cell to the right (across direction)
-          let newRow = r;
-          let newCol = c + 1;
-          if (newCol < cols && puzzle.grid[newRow][newCol] !== "#") {
-            const nextInput = document.querySelector(`.cell[data-row='${newRow}'][data-col='${newCol}']`);
-            if (nextInput) nextInput.focus();
-          } else {
-            // if no cell to the right, try down (common fallback)
-            let downRow = r + 1;
-            let downCol = c;
-            if (downRow < rows && puzzle.grid[downRow][downCol] !== "#") {
-              const downInput = document.querySelector(`.cell[data-row='${downRow}'][data-col='${downCol}']`);
-              if (downInput) downInput.focus();
-            }
-          }
-        }
-      });
-
-      wrapper.appendChild(input);
-
-      const clueNumber = numberMap[r][c];
-      if (clueNumber !== null) {
-        const numberSpan = document.createElement("div");
-        numberSpan.className = "number";
-        numberSpan.textContent = clueNumber;
-        wrapper.appendChild(numberSpan);
-      }
-
-      boardEl.appendChild(wrapper);
-      inputCells.push(input);
-    }
-  }
-
-  // ----- helper: get clue number for a cell -----
-  function getClueNumber(row, col) {
-    return (numberMap[row] && numberMap[row][col] !== null) ? numberMap[row][col] : null;
-  }
-
-  // ----- build clue lists without duplicate numbers (bullet style) -----
-  acrossListEl.innerHTML = "";
-  downListEl.innerHTML = "";
-
-  for (const clue of puzzle.clues) {
-    const num = getClueNumber(clue.row, clue.col);
-    if (num === null) continue;
-
-    const li = document.createElement("li");
-    const numSpan = document.createElement("span");
-    numSpan.className = "clue-num";
-    numSpan.textContent = `${num}.`;
-    const textSpan = document.createElement("span");
-    textSpan.textContent = ` ${clue.text}`;
-    li.appendChild(numSpan);
-    li.appendChild(textSpan);
-
-    // optional: tapping on a clue highlights the corresponding cell (nice on mobile)
-    li.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const targetCell = document.querySelector(`.cell[data-row='${clue.row}'][data-col='${clue.col}']`);
-      if (targetCell) {
-        targetCell.focus();
-        targetCell.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    });
-    li.style.touchAction = "manipulation";
-
-    if (clue.dir === "across") {
-      acrossListEl.appendChild(li);
-    } else {
-      downListEl.appendChild(li);
-    }
-  }
-
-  // placeholder if no clues (should not happen)
-  if (acrossListEl.children.length === 0) {
-    const emptyItem = document.createElement("li");
-    emptyItem.innerHTML = "<span style='opacity:0.6;'>— no across clues —</span>";
-    acrossListEl.appendChild(emptyItem);
-  }
-  if (downListEl.children.length === 0) {
-    const emptyItem = document.createElement("li");
-    emptyItem.innerHTML = "<span style='opacity:0.6;'>— no down clues —</span>";
-    downListEl.appendChild(emptyItem);
-  }
-
-  // ----- completion check (redirect to complete.html) -----
-  function checkCompletion() {
-    for (let input of inputCells) {
-      const r = Number(input.dataset.row);
-      const c = Number(input.dataset.col);
-      const expected = puzzle.grid[r][c];
-      if (input.value.toUpperCase() !== expected) {
-        return; // not yet complete
-      }
-    }
-    // all cells correctly filled
-    window.location.href = "complete.html";
-  }
-
-  // ----- paste protection (single char) -----
-  document.querySelectorAll(".cell").forEach(inp => {
-    inp.addEventListener("paste", (e) => {
-      e.preventDefault();
-      const pasteData = (e.clipboardData || window.clipboardData).getData("text");
-      if (pasteData && pasteData.length > 0) {
-        const firstLetter = pasteData.trim().toUpperCase().charAt(0);
-        if (/[A-Z]/.test(firstLetter)) {
-          inp.value = firstLetter;
-          checkCompletion();
-        }
-      }
-    });
-  });
-
-  // ----- mobile-friendly: ensure that focusing doesn't zoom (font-size already >=16px) -----
-  // also makes wrapper clickable to focus input
-  document.querySelectorAll(".wrapper").forEach(wrap => {
-    wrap.addEventListener("click", (e) => {
-      const inp = wrap.querySelector(".cell");
-      if (inp && document.activeElement !== inp) {
-        inp.focus();
-      }
-    });
-  });
-
-  // auto-focus first cell on load (good for both desktop and mobile)
-  const firstCell = document.querySelector(".cell");
-  if (firstCell) firstCell.focus();
-
-  // adjust board column sizing after DOM is ready (ensure consistent cell width)
-  function syncBoardSizing() {
-    const anyCell = document.querySelector(".cell");
-    if (anyCell) {
-      const width = anyCell.offsetWidth;
-      boardEl.style.gridTemplateColumns = `repeat(${cols}, ${width}px)`;
-    }
-  }
-  window.addEventListener("load", syncBoardSizing);
-  window.addEventListener("resize", () => {
-    setTimeout(syncBoardSizing, 50);
-  });
-  syncBoardSizing();
-</script>
+  </a>
 </body>
 </html>

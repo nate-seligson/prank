@@ -2,53 +2,186 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GET PRANKED</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>APRIL FOOLS — SPINNING PRANK</title>
 
 <style>
-body {
+  /* ----- RESET & GLOBAL ----- */
+  * {
     margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
     background-color: orange;
-}
-
-#link {
-    width: 100vw;
-    height: 100vh;
+    /* ensure full coverage even on very short screens */
     display: flex;
-    justify-content: center;
     align-items: center;
-    text-decoration: none;
-    color: black;
-}
+    justify-content: center;
+  }
 
-#butn {
-    width: 50%; /* now this works again */
+  /* full-screen clickable link — keeps everything interactive */
+  #link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    text-decoration: none;
+    /* remove any outline on focus (accessibility friendly) */
+    outline: none;
+    /* for touch devices, no tap highlight */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* main content container — perfect vertical + horizontal center */
+  #butn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    transition: 0.5s ease;
-    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-}
-img{
-        animation: spin 10s forwards linear infinite;
-}
-#butn:hover {
-    filter: invert(50%);
-}
-@keyframes spin{
-    from{transform:rotate(0deg)}
-    to{transform:rotate(360deg)}
-}
+    justify-content: center;
+    /* dynamic gap: stays close on mobile, comfortable on desktop */
+    gap: clamp(12px, 4vh, 28px);
+    width: auto;
+    max-width: 90vw;
+    /* optional slight padding for very small devices */
+    padding: 1rem;
+    /* smooth transition for hover (desktop) */
+    transition: filter 0.3s ease, transform 0.2s ease;
+    border-radius: 48px;
+    /* keeps content from overflowing the viewport */
+    will-change: transform;
+  }
+
+  /* responsive spinning SVG — no more “text way below” issue */
+  img {
+    display: block;
+    /* make SVG fluid but never too big */
+    width: auto;
+    max-width: min(280px, 68vw);
+    /* limit height so text stays visible on screen */
+    max-height: 42vh;
+    height: auto;
+    /* maintain aspect ratio even if SVG has weird dimensions */
+    object-fit: contain;
+    /* smooth infinite spin (original behaviour) */
+    animation: spin 8s linear infinite;
+    /* tiny drop shadow for depth (optional, playful) */
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+    /* ensures crisp rendering */
+    image-rendering: crisp-edges;
+  }
+
+  /* headline style — perfectly anchored below SVG */
+  h1 {
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-weight: 900;
+    text-align: center;
+    color: black;
+    /* responsive font: big enough on desktop, scales down on tiny phones */
+    font-size: clamp(1.8rem, 8vw, 3.8rem);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: none;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    text-shadow: 2px 2px 0 rgba(255,255,100,0.4);
+    /* small extra micro spacing control */
+    word-break: keep-all;
+  }
+
+  /* hover effect on the container (keeps original playful inversion) */
+  #butn:hover {
+    filter: invert(0.5) brightness(1.02);
+    cursor: pointer;
+  }
+
+  /* touch-friendly active state (for mobile feedback) */
+  #butn:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+
+  /* SPIN ANIMATION — exactly as original but with smoother curve */
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ---------- EXTRA SAFEGUARDS FOR MOBILE & TABLET ---------- */
+  /* for landscape orientation on phones: keep SVG balanced */
+  @media (orientation: landscape) and (max-height: 550px) {
+    img {
+      max-height: 38vh;
+      max-width: 32vh;
+    }
+    #butn {
+      gap: clamp(8px, 2.5vh, 18px);
+    }
+    h1 {
+      font-size: clamp(1.4rem, 6vh, 2.8rem);
+    }
+  }
+
+  /* for very narrow devices (below 380px width) adjust gap & image */
+  @media (max-width: 420px) {
+    #butn {
+      gap: 14px;
+      padding: 0.5rem;
+    }
+    img {
+      max-width: 70vw;
+      max-height: 38vh;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 7vw, 2.6rem);
+    }
+  }
+
+  /* for extremely short screens (e.g. foldable, old mobiles) */
+  @media (max-height: 600px) and (min-width: 300px) {
+    img {
+      max-height: 32vh;
+    }
+    #butn {
+      gap: 12px;
+    }
+    h1 {
+      font-size: clamp(1.3rem, 5vh, 2.4rem);
+    }
+  }
+
+  /* improve accessibility for high contrast / dark mode? not needed but friendly */
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      animation: none;
+      transform: rotate(0deg);
+    }
+  }
+
+  /* optional: make sure the link doesn't have any weird underline artifacts */
+  #link:focus-visible {
+    outline: 2px solid black;
+    outline-offset: 4px;
+    border-radius: 20px;
+  }
 </style>
 </head>
-
 <body>
-    <a href="riddle.html" id="link">
-        <div id="butn">
-            <img src="pranker.svg">
-            <h1>APRIL FOOLS!</h1>
-        </div>
-    </a>
+  <a href="riddle.html" id="link" aria-label="Go to riddle page — April fools prank">
+    <div id="butn">
+      <!-- original spinning prank SVG (kept exactly as before) -->
+      <img src="pranker.svg" alt="Spinning prankster icon — APRIL FOOLS">
+      <h1>APRIL FOOLS!</h1>
+    </div>
+  </a>
 </body>
 </html>
